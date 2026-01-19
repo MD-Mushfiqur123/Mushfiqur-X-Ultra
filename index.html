@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MUSHFIUR X-ULTRA | OMEGA ELITE</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Inter:wght@400;600;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Default Theme variables */
+            --bg-core: #030305;
+            --bg-panel: rgba(10, 12, 16, 0.9);
+            --primary: #3b82f6; /* Dynamic */
+            --secondary: #a855f7;
+            --accent: #22c55e;
+            --danger: #ef4444;
+            --text-main: #e2e8f0;
+            --text-dim: #64748b;
+            --border: rgba(255, 255, 255, 0.08);
+            --grid-color: rgba(59, 130, 246, 0.05);
+        }
+
+        /* THEME PRESETS */
+        [data-theme="matrix"] {
+            --bg-core: #000500; --bg-panel: rgba(0, 20, 0, 0.95); --text-dim: #005500; --border: rgba(0, 255, 65, 0.2);
+        }
+        [data-theme="gold"] {
+            --bg-core: #080500; --bg-panel: rgba(20, 15, 5, 0.95); --text-dim: #78350f; --border: rgba(251, 191, 36, 0.2);
+        }
+        [data-theme="crimson"] {
+            --bg-core: #050000; --bg-panel: rgba(20, 0, 0, 0.95); --text-dim: #7f1d1d; --border: rgba(248, 113, 113, 0.2);
+        }
+
+        body {
+            background-color: var(--bg-core);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(168, 85, 247, 0.05) 0%, transparent 20%);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            user-select: none;
+            transition: background-color 0.5s ease;
+            font-size: 12px;
+        }
+
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+        .glass-panel {
+            background: var(--bg-panel);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+            transition: border-color 0.3s ease;
+        }
+
+        /* Inputs */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+            width: 100%;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 10px; /* Smaller thumb */
+            width: 4px;
+            background: var(--primary);
+            cursor: pointer;
+            margin-top: -4px;
+            border-radius: 1px;
+            box-shadow: 0 0 8px var(--primary);
+            transition: background 0.3s;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 2px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 1px;
+        }
+
+        input[type=number], input[type=text], select {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+        }
+        input:focus, select:focus { outline: 1px solid var(--primary); border-color: var(--primary); }
+
+        canvas { 
+            image-rendering: pixelated; 
+            cursor: grab;
+            touch-action: none;
+        }
+        canvas:active { cursor: grabbing; }
+        
+        .scanline {
+            background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.1) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Smooth Scrollbar - Thinner */
+        * { scroll-behavior: smooth; }
+        ::-webkit-scrollbar { width: 3px; height: 3px; }
+        ::-webkit-scrollbar-track { background: var(--bg-core); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+        /* Workload Buttons - Ultra Compact */
+        .btn-workload { 
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); 
+            border-left: 2px solid transparent; 
+            font-family: 'JetBrains Mono', monospace;
+            position: relative;
+            overflow: hidden;
+            font-size: 9px; 
+            padding-top: 4px;
+            padding-bottom: 4px;
+        }
+        .btn-workload:hover { background: rgba(255,255,255,0.03); padding-left: 12px; }
+        
+        .btn-workload.active {
+            border-color: var(--primary);
+            background: linear-gradient(90deg, rgba(255,255,255,0.05) 0%, transparent 100%);
+            color: var(--text-main);
+            padding-left: 12px;
+        }
+        
+        /* Category specific active states with Glow */
+        .btn-workload.active-ai { border-color: #a855f7; color: #d8b4fe; box-shadow: inset 10px 0 20px -10px rgba(168, 85, 247, 0.3); }
+        .btn-workload.active-crypto { border-color: #eab308; color: #fde047; box-shadow: inset 10px 0 20px -10px rgba(234, 179, 8, 0.3); }
+        .btn-workload.active-science { border-color: #22c55e; color: #86efac; box-shadow: inset 10px 0 20px -10px rgba(34, 197, 94, 0.3); }
+        .btn-workload.active-render { border-color: #3b82f6; color: #93c5fd; box-shadow: inset 10px 0 20px -10px rgba(59, 130, 246, 0.3); }
+        .btn-workload.active-finance { border-color: #f97316; color: #fdba74; box-shadow: inset 10px 0 20px -10px rgba(249, 115, 22, 0.3); }
+        .btn-workload.active-system { border-color: #6b7280; color: #d1d5db; box-shadow: inset 10px 0 20px -10px rgba(107, 114, 128, 0.3); }
+
+        .code-line { animation: slideIn 0.1s ease-out; border-left: 1px solid transparent; }
+        .code-line:hover { background: rgba(255,255,255,0.05); border-left-color: var(--primary); }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-5px); } to { opacity: 1; transform: translateX(0); } }
+        
+        .fade-out { opacity: 0; pointer-events: none; transition: opacity 0.8s ease; }
+        
+        .bg-grid-pattern {
+            background-size: 30px 30px;
+            background-image: linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+                              linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+        }
+        
+        #workload-list { -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
+        
+        .btn-action {
+            position: relative; overflow: hidden; transition: all 0.2s;
+        }
+        .btn-action:active { transform: scale(0.95); }
+    </style>
+</head>
+<body class="flex flex-col bg-grid-pattern">
+
+    <!-- BOOTLOADER (Compact) -->
+    <div id="boot-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#000000]">
+        <div class="w-full max-w-sm p-8 glass-panel relative overflow-hidden flex flex-col items-center border border-white/10 shadow-[0_0_60px_rgba(59,130,246,0.15)] rounded-lg">
+            <div class="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-blue-600 via-purple-600 to-blue-600 animate-pulse"></div>
+            
+            <div class="w-16 h-16 bg-gradient-to-tr from-[#111] to-[#000] rounded-full mb-4 flex items-center justify-center border border-white/10 shadow-lg relative">
+                <div class="absolute inset-0 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 blur-sm opacity-40"></div>
+                <span class="font-black text-2xl bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400 relative z-10">MX</span>
+            </div>
+            
+            <h1 class="text-3xl font-black tracking-tighter mb-1 text-white">MUSHFIUR</h1>
+            <div class="text-[10px] font-mono text-blue-400 tracking-[0.3em] mb-8 uppercase">X-Ultra Omega</div>
+
+            <div class="w-full space-y-6">
+                <!-- Presets -->
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="selectPreset(4096)" class="py-3 bg-[#050505] hover:bg-[#111] border border-[#222] hover:border-blue-500 text-[10px] font-mono text-gray-400 hover:text-white transition-all rounded group flex flex-col items-center cursor-pointer">
+                        <span class="text-sm font-bold text-white mb-0.5 group-hover:text-blue-400 transition-colors">4K</span>
+                        <span class="text-[8px] uppercase tracking-wider opacity-60">Lite</span>
+                    </button>
+                    <button onclick="selectPreset(10000)" class="py-3 bg-[#050505] hover:bg-[#111] border border-[#222] hover:border-purple-500 text-[10px] font-mono text-gray-400 hover:text-white transition-all rounded group flex flex-col items-center cursor-pointer">
+                        <span class="text-sm font-bold text-white mb-0.5 group-hover:text-purple-400 transition-colors">10K</span>
+                        <span class="text-[8px] uppercase tracking-wider opacity-60">Pro</span>
+                    </button>
+                    <button onclick="selectPreset(40000)" class="py-3 bg-[#050505] hover:bg-[#111] border border-[#222] hover:border-green-500 text-[10px] font-mono text-gray-400 hover:text-white transition-all rounded group flex flex-col items-center cursor-pointer">
+                        <span class="text-sm font-bold text-white mb-0.5 group-hover:text-green-400 transition-colors">40K</span>
+                        <span class="text-[8px] uppercase tracking-wider opacity-60">Ultra</span>
+                    </button>
+                </div>
+
+                <!-- Custom Input -->
+                <div class="relative group">
+                    <label class="block text-[8px] font-mono text-gray-500 uppercase mb-1.5 tracking-widest group-hover:text-blue-400 transition-colors">System Core Allocation</label>
+                    <input type="number" id="core-input" placeholder="e.g. 5000" class="w-full py-2.5 px-3 text-lg bg-[#050505] border border-[#333] rounded text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500/50 transition-all placeholder-gray-800 font-mono">
+                    <div class="absolute right-3 bottom-3 text-[9px] font-mono text-gray-600">UNITS</div>
+                </div>
+
+                <button onclick="bootSystem()" class="w-full bg-white hover:bg-blue-50 text-black font-bold py-3 text-xs tracking-[0.2em] uppercase transition-all duration-300 rounded shadow-lg hover:shadow-[0_0_15px_rgba(59,130,246,0.4)] cursor-pointer">
+                    Engage Kernel
+                </button>
+            </div>
+            
+            <div class="mt-6 text-[8px] text-gray-700 font-mono flex items-center gap-1.5">
+                <span class="w-1 h-1 bg-green-500 rounded-full animate-pulse"></span>
+                Majhira Node, Bogura
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <div id="main-ui" class="flex-1 flex flex-col h-full w-full opacity-0 transition-opacity duration-1000">
+        
+        <!-- HEADER -->
+        <header class="h-10 border-b border-[var(--border)] bg-[var(--bg-panel)] flex items-center justify-between px-4 shrink-0 z-40">
+            <div class="flex items-center gap-3">
+                <div class="w-6 h-6 bg-gradient-to-br from-[var(--primary)] to-[var(--secondary)] rounded flex items-center justify-center font-bold text-[10px] text-white shadow-md">MX</div>
+                <div>
+                    <h1 class="text-xs font-black tracking-widest text-[var(--text-main)]">MUSHFIUR X-ULTRA</h1>
+                    <div class="text-[8px] text-[var(--primary)] font-mono tracking-[0.1em]">OMEGA</div>
+                </div>
+            </div>
+
+            <div class="flex gap-6 text-right font-mono">
+                <div class="hidden md:block">
+                    <div class="text-[8px] text-[var(--text-dim)] font-bold uppercase">Clock</div>
+                    <div class="text-[10px] text-[var(--primary)]" id="header-clock">3.20 GHz</div>
+                </div>
+                <div class="hidden md:block">
+                    <div class="text-[8px] text-[var(--text-dim)] font-bold uppercase">VRAM</div>
+                    <div class="text-[10px] text-[var(--secondary)]">128 TB</div>
+                </div>
+                <div>
+                    <div class="text-[8px] text-[var(--text-dim)] font-bold uppercase">Status</div>
+                    <div class="text-[10px] text-[var(--accent)] flex items-center justify-end gap-1.5">
+                        <div class="w-1.5 h-1.5 bg-[var(--accent)] rounded-full animate-pulse"></div> ONLINE
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-1 flex overflow-hidden">
+            
+            <!-- LEFT SIDEBAR -->
+            <aside class="w-60 glass-panel border-r border-transparent flex flex-col z-20 shrink-0">
+                <div class="p-3 border-b border-[var(--border)]">
+                    <h2 class="text-[9px] font-bold text-[var(--text-dim)] uppercase tracking-widest mb-3">Hardware Tuner</h2>
+                    <div class="space-y-3">
+                        <!-- Controls -->
+                        <div class="space-y-0.5">
+                            <div class="flex justify-between text-[9px] font-mono text-[var(--text-dim)]">
+                                <span>CLOCK</span> <span id="val-clock" class="text-[var(--text-main)]">3200 MHz</span>
+                            </div>
+                            <input type="range" id="input-clock" min="500" max="6000" value="3200">
+                        </div>
+                        <div class="space-y-0.5">
+                            <div class="flex justify-between text-[9px] font-mono text-[var(--text-dim)]">
+                                <span>VOLTAGE</span> <span id="val-volt" class="text-[var(--text-main)]">1100 mV</span>
+                            </div>
+                            <input type="range" id="input-volt" min="700" max="1500" value="1100">
+                        </div>
+                        <div class="space-y-0.5">
+                            <div class="flex justify-between text-[9px] font-mono text-[var(--text-dim)]">
+                                <span>FAN</span> <span id="val-fan" class="text-[var(--text-main)]">40%</span>
+                            </div>
+                            <input type="range" id="input-fan" min="20" max="100" value="40">
+                        </div>
+                        
+                        <!-- Options -->
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <div>
+                                <label class="text-[8px] text-[var(--text-dim)] uppercase block mb-0.5">Theme</label>
+                                <select id="theme-select" class="w-full text-[9px] px-1 py-0.5 rounded-sm cursor-pointer hover:border-[var(--primary)] transition-colors">
+                                    <option value="cyberpunk">Cyberpunk</option>
+                                    <option value="matrix">Matrix</option>
+                                    <option value="gold">Royal Gold</option>
+                                    <option value="crimson">Crimson</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-[8px] text-[var(--text-dim)] uppercase block mb-0.5">View Mode</label>
+                                <select id="view-mode" class="w-full text-[9px] px-1 py-0.5 rounded-sm cursor-pointer hover:border-[var(--primary)] transition-colors">
+                                    <option value="load">Load Map</option>
+                                    <option value="temp">Thermal</option>
+                                    <option value="power">Power</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="grid grid-cols-2 gap-2 mt-2">
+                            <button id="btn-clean" class="btn-action w-full py-1.5 text-[9px] font-bold text-red-400 border border-red-900/50 bg-red-900/10 hover:bg-red-900/30 rounded-sm">FLUSH CORES</button>
+                            <button id="btn-turbo" class="btn-action w-full py-1.5 text-[9px] font-bold text-yellow-400 border border-yellow-900/50 bg-yellow-900/10 hover:bg-yellow-900/30 rounded-sm">TURBO BOOST</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Workloads List -->
+                <div class="flex-1 flex flex-col min-h-0">
+                    <div class="px-3 py-2 border-b border-[var(--border)] flex flex-col gap-1.5 bg-[var(--bg-panel)]">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[9px] font-bold text-[var(--text-dim)] uppercase tracking-widest">Global Library</span>
+                            <span class="text-[8px] text-[var(--primary)] font-mono" id="total-tasks">...</span>
+                        </div>
+                        <div class="relative">
+                            <input type="text" id="search-input" placeholder="Search..." class="w-full bg-[rgba(0,0,0,0.3)] border border-[var(--border)] rounded-sm pl-2 pr-2 py-1 text-[9px] text-[var(--text-main)] focus:border-[var(--primary)] focus:outline-none placeholder-[var(--text-dim)] font-mono transition-all">
+                            <div class="absolute right-2 top-1 w-1.5 h-1.5 rounded-full bg-[var(--accent)] opacity-50 animate-pulse"></div>
+                        </div>
+                    </div>
+                    <div id="workload-list" class="flex-1 overflow-y-auto p-0 space-y-px bg-[rgba(0,0,0,0.2)] scroll-smooth">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- CENTER CANVAS -->
+            <main class="flex-1 relative bg-transparent flex flex-col min-w-0">
+                <!-- HUD -->
+                <div class="absolute top-3 left-4 right-4 flex justify-center gap-4 pointer-events-none z-20">
+                    <div class="glass-panel px-4 py-2 rounded-sm flex flex-col items-center min-w-[90px] border-t border-[var(--primary)]">
+                        <span class="text-[8px] text-[var(--text-dim)] uppercase font-bold tracking-widest">Load</span>
+                        <span class="text-xl font-mono text-[var(--text-main)] drop-shadow-md" id="hud-util">0%</span>
+                    </div>
+                    <div class="glass-panel px-4 py-2 rounded-sm flex flex-col items-center min-w-[90px] border-t border-[var(--accent)]">
+                        <span class="text-[8px] text-[var(--text-dim)] uppercase font-bold tracking-widest">Junction</span>
+                        <span class="text-xl font-mono text-[var(--accent)] drop-shadow-md" id="hud-temp">30°C</span>
+                    </div>
+                    <div class="glass-panel px-4 py-2 rounded-sm flex flex-col items-center min-w-[90px] border-t border-[var(--secondary)]">
+                        <span class="text-[8px] text-[var(--text-dim)] uppercase font-bold tracking-widest">Power</span>
+                        <span class="text-xl font-mono text-[var(--secondary)] drop-shadow-md" id="hud-watts">45W</span>
+                    </div>
+                </div>
+
+                <!-- Canvas Container -->
+                <div class="flex-1 relative flex items-center justify-center overflow-hidden" id="canvas-container">
+                    <div class="scanline absolute inset-0 w-full h-full pointer-events-none"></div>
+                    <canvas id="gpu-canvas"></canvas>
+                    
+                    <!-- Zoom Info -->
+                    <div class="absolute bottom-10 right-4 flex flex-col items-end text-[8px] text-[var(--text-dim)] font-mono pointer-events-none space-y-0.5 opacity-60">
+                        <span>SCROLL : ZOOM</span>
+                        <span>DRAG : PAN</span>
+                        <span id="zoom-level">x1.0</span>
+                    </div>
+
+                    <!-- Tooltip -->
+                    <div id="tooltip" class="absolute hidden z-30 glass-panel p-2 rounded-sm pointer-events-none transform -translate-y-full -translate-x-1/2 -mt-4 w-40 transition-opacity duration-100 border border-[var(--primary)]">
+                        <div class="text-[9px] text-[var(--primary)] font-bold mb-1 border-b border-[var(--border)] pb-0.5 flex justify-between">
+                            <span>ID</span> <span id="tt-id" class="text-[var(--text-main)] font-mono">#0000</span>
+                        </div>
+                        <div class="space-y-0.5">
+                            <div class="flex justify-between text-[9px] font-mono text-[var(--text-dim)]"><span>LOAD</span> <span id="tt-load" class="text-[var(--text-main)]">0%</span></div>
+                            <div class="flex justify-between text-[9px] font-mono text-[var(--text-dim)]"><span>TEMP</span> <span id="tt-temp" class="text-[var(--text-main)]">0°C</span></div>
+                            <div class="flex justify-between text-[9px] font-mono text-[var(--text-dim)]"><span>TASK</span> <span id="tt-task" class="text-[var(--primary)]">IDLE</span></div>
+                        </div>
+                        <div class="mt-1 h-0.5 w-full bg-[#111]"><div id="tt-bar" class="h-full bg-[var(--primary)] w-0"></div></div>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="h-6 border-t border-[var(--border)] bg-[var(--bg-panel)] flex items-center justify-between px-3 text-[8px] text-[var(--text-dim)] font-mono shrink-0 z-30">
+                    <span id="active-workload-name" class="text-[var(--primary)]">SYSTEM IDLE</span>
+                    <span class="text-[var(--accent)]">SYSTEM_OPTIMAL</span>
+                </div>
+            </main>
+
+            <!-- RIGHT SIDEBAR (Slimmer) -->
+            <aside class="w-64 glass-panel border-l border-transparent flex flex-col z-20 shrink-0">
+                <!-- Kernel Stream -->
+                <div class="h-1/3 flex flex-col border-b border-[var(--border)] bg-[rgba(0,0,0,0.2)]">
+                    <div class="p-3 border-b border-[var(--border)] bg-[var(--bg-panel)] flex justify-between items-center">
+                        <h2 class="text-[9px] font-bold text-[var(--text-dim)] uppercase tracking-widest">Kernel Stream</h2>
+                        <div class="w-1.5 h-1.5 bg-[var(--accent)] rounded-full animate-pulse"></div>
+                    </div>
+                    
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-2 gap-1 p-2 border-b border-[var(--border)] bg-[rgba(255,255,255,0.01)]">
+                        <div>
+                            <div class="text-[7px] text-[var(--text-dim)] uppercase">IPC</div>
+                            <div class="text-[10px] font-mono text-[var(--text-main)]" id="k-ipc">0.00</div>
+                        </div>
+                        <div>
+                            <div class="text-[7px] text-[var(--text-dim)] uppercase">Threads</div>
+                            <div class="text-[10px] font-mono text-[var(--text-main)]" id="k-threads">0</div>
+                        </div>
+                        <div>
+                            <div class="text-[7px] text-[var(--text-dim)] uppercase">Branch</div>
+                            <div class="text-[10px] font-mono text-[var(--text-main)]" id="k-branch">99.9%</div>
+                        </div>
+                        <div>
+                            <div class="text-[7px] text-[var(--text-dim)] uppercase">Cache</div>
+                            <div class="text-[10px] font-mono text-[var(--text-main)]" id="k-cache">95%</div>
+                        </div>
+                    </div>
+
+                    <div id="kernel-terminal" class="flex-1 overflow-hidden font-mono text-[9px] p-3 space-y-1 text-[var(--text-dim)] flex flex-col justify-end relative">
+                        <div class="absolute top-0 left-0 w-full h-6 bg-gradient-to-b from-[var(--bg-core)] to-transparent pointer-events-none"></div>
+                        <!-- Logs go here -->
+                    </div>
+                </div>
+
+                <!-- Feature Modules (Replaces simple metrics for density) -->
+                <div class="flex-1 flex flex-col bg-[rgba(0,0,0,0.2)]">
+                    <div class="p-3 border-b border-[var(--border)] bg-[var(--bg-panel)]">
+                        <h2 class="text-[9px] font-bold text-[var(--text-dim)] uppercase tracking-widest">Active Modules (100+)</h2>
+                    </div>
+                    <div id="module-list" class="flex-1 overflow-y-auto font-mono text-[9px] p-0 space-y-px">
+                        <!-- Modules go here -->
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </div>
+
+    <script>
+        // --- WORKLOAD GENERATOR: REALISTIC ENTERPRISE ---
+        const generateWorkloads = () => {
+            const workloads = [];
+            const create = (cat, type, prefixes, cores, suffixes) => {
+                const items = [];
+                prefixes.forEach(p => cores.forEach(c => suffixes.forEach(s => items.push(`${p} ${c} ${s}`))));
+                return { category: cat, type: type, items: items };
+            };
+
+            // AI (Purple)
+            workloads.push(create("Enterprise AI Training", "ai", 
+                ["Training", "Inference", "Fine-tuning", "Optimizing"],
+                ["Llama-3 70B", "GPT-5 Beta", "Mistral 8x7B", "Stable Diffusion XL", "Google Gemini", "Claude-3 Opus", "DeepMind AlphaFold", "NVIDIA NeMo"],
+                ["v2.0", "FP16", "Quantized INT8", "LoRA Adapter", "H100 Cluster", "TPU Pod", "Batch 4096"]
+            ));
+            // Crypto (Gold)
+            workloads.push(create("Blockchain Consensus", "crypto",
+                ["Mining", "Hashing", "Validating", "Solving"],
+                ["Bitcoin (BTC)", "Ethereum (ETH)", "Monero (XMR)", "Solana (SOL)", "Polkadot (DOT)", "Cardano (ADA)"],
+                ["Block #899420", "SHA-256", "Ethash", "RandomX", "zk-SNARK Proof", "Smart Contract"]
+            ));
+            // Science (Green)
+            workloads.push(create("Scientific Computation", "science",
+                ["Simulating", "Modeling", "Analyzing"],
+                ["NASA Artemis Trajectory", "CERN LHC Collision", "COVID-19 Protein", "ITER Nuclear Fusion", "NOAA Climate Model", "SpaceX Starship Aero"],
+                ["Phase 1", "Particle Set A", "Thermal Dynamics", "Genome Seq", "Dark Matter Map"]
+            ));
+            // Render (Blue)
+            workloads.push(create("Cinematic Rendering", "render",
+                ["Rendering", "Baking", "Raytracing"],
+                ["Pixar RenderMan", "Unreal Engine 5", "Unity 6 Lumen", "Adobe After Effects", "Blender Cycles", "Maya V-Ray"],
+                ["8K Resolution", "Global Illumination", "Volumetric Fog", "Path Tracing", "Asset Compile"]
+            ));
+            // Finance (Orange)
+            workloads.push(create("Algorithmic Finance", "finance",
+                ["Calculating", "Predicting", "Auditing"],
+                ["BlackRock Algo", "NYSE High-Freq", "Bloomberg Terminal", "JPMorgan Risk", "Forex Arbitrage"],
+                ["Market Trend", "Portfolio Delta", "Risk Model", "Fraud Detection"]
+            ));
+            // System (Gray)
+            workloads.push(create("System & Kernel", "system",
+                ["Executing", "Optimizing", "Checking"],
+                ["Linux Kernel 6.8", "Windows Hyper-V", "Docker Swarm", "Kubernetes Pod", "NVIDIA Driver"],
+                ["Integrity Scan", "Memory Page", "PCIe Bandwidth", "Garbage Collection"]
+            ));
+
+            return workloads;
+        };
+
+        const WORKLOADS = generateWorkloads();
+
+        const ISA = {
+            'ai': ['HMMA.16816.F32', 'LDG.E.128', 'STS.64', 'BAR.SYNC', 'FADD.F32', 'FMUL.F32', 'MUFU.RCP', 'TENSOR_CORE_OP'],
+            'crypto': ['SHFL.BFly', 'LOP3.LUT', 'IADD3', 'BFE.U32', 'BFI', 'IMAD.U32', 'POPC', 'BREV'],
+            'science': ['DFMA', 'DADD', 'DMUL', 'RSQRT.F64', 'FFT_C2C', 'EIGEN_SOLV', 'MEMBAR.GL', 'ATOMIC.ADD'],
+            'render': ['TEX.2D.V4', 'TLD.F32', 'ISETP.GE', 'FSETP.GT', 'RAY_ISECT', 'BVH_TRAV', 'S2R', 'IPA'],
+            'finance': ['FP64_DIV', 'SQRT.F64', 'CMP.LT', 'PRED_SET', 'MOV_MTX', 'SORT_NET'],
+            'system': ['NOP', 'SLEEP', 'NANOSLEEP', 'MEM_CHK', 'PAGE_FAULT', 'CTX_SW', 'IRQ_HNDL']
+        };
+
+        // --- BOOT CONTROLLER ---
+        function selectPreset(count) {
+            document.getElementById('core-input').value = count;
+        }
+
+        function bootSystem() {
+            const inputVal = parseInt(document.getElementById('core-input').value);
+            const coreCount = (inputVal && inputVal > 0) ? inputVal : 10000;
+            const bootScreen = document.getElementById('boot-screen');
+            bootScreen.classList.add('fade-out');
+            setTimeout(() => {
+                bootScreen.style.display = 'none';
+                const ui = document.getElementById('main-ui');
+                ui.classList.remove('opacity-0');
+                ui.classList.add('opacity-100');
+                sim = new GPUSimulator(coreCount);
+            }, 800);
+        }
+
+        // --- SIMULATION CLASS ---
+        class GPUSimulator {
+            constructor(coreCount) {
+                this.coreCount = coreCount;
+                this.canvas = document.getElementById('gpu-canvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.container = document.getElementById('canvas-container');
+                
+                // State
+                this.clock = 3200;
+                this.voltage = 1100;
+                this.fanSpeed = 40;
+                this.currentWorkload = { name: "System Idle", type: "system" };
+                this.viewMode = 'load'; // load, temp, power
+                this.simTime = 0;
+                this.tick = 0;
+                this.hoveredIdx = -1;
+                this.lockedIdx = -1;
+                this.palette = { r1:10, g1:10, b1:10, r2:20, g2:20, b2:20 };
+                
+                // View State
+                this.scale = 1;
+                this.offsetX = 0;
+                this.offsetY = 0;
+                this.isDragging = false;
+                this.lastX = 0;
+                this.lastY = 0;
+                
+                // Data
+                this.cols = 0; 
+                this.rows = 0;
+                this.clusters = new Float32Array(coreCount);
+                this.temps = new Float32Array(coreCount);
+                this.power = new Float32Array(coreCount);
+                
+                // UI Refs
+                this.ui = {
+                    util: document.getElementById('hud-util'),
+                    temp: document.getElementById('hud-temp'),
+                    watts: document.getElementById('hud-watts'),
+                    terminal: document.getElementById('kernel-terminal'),
+                    tooltip: document.getElementById('tooltip'),
+                    ttId: document.getElementById('tt-id'),
+                    ttLoad: document.getElementById('tt-load'),
+                    ttTemp: document.getElementById('tt-temp'),
+                    ttBar: document.getElementById('tt-bar'),
+                    ttTask: document.getElementById('tt-task'),
+                    activeName: document.getElementById('active-workload-name'),
+                    totalTasks: document.getElementById('total-tasks'),
+                    zoomDisplay: document.getElementById('zoom-level'),
+                    kIpc: document.getElementById('k-ipc'),
+                    kThreads: document.getElementById('k-threads'),
+                    kBranch: document.getElementById('k-branch'),
+                    kCache: document.getElementById('k-cache')
+                };
+
+                this.modules = [];
+                this.initModules();
+                this.initWorkloadList();
+                this.initEvents();
+                
+                setTimeout(() => {
+                    this.resize();
+                    this.centerView();
+                    this.animate();
+                }, 50);
+            }
+
+            // --- COLOR GENERATION ---
+            HSLToRGB(h, s, l) {
+                s /= 100;
+                l /= 100;
+                const k = n => (n + h / 30) % 12;
+                const a = s * Math.min(l, 1 - l);
+                const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+                return [Math.floor(255 * f(0)), Math.floor(255 * f(8)), Math.floor(255 * f(4))];
+            }
+
+            initWorkloadList() {
+                const list = document.getElementById('workload-list');
+                let total = 0;
+                
+                const render = (filter = "") => {
+                    list.innerHTML = "";
+                    total = 0;
+                    WORKLOADS.forEach(cat => {
+                        const filteredItems = cat.items.filter(i => i.toLowerCase().includes(filter.toLowerCase()));
+                        if(filteredItems.length === 0) return;
+
+                        const header = document.createElement('div');
+                        header.className = "px-3 py-1.5 text-[8px] font-bold text-[var(--text-dim)] bg-[var(--bg-panel)] sticky top-0 uppercase tracking-wider border-b border-[var(--border)]";
+                        header.innerText = cat.category;
+                        list.appendChild(header);
+
+                        filteredItems.forEach(name => {
+                            total++;
+                            const btn = document.createElement('button');
+                            const typeClass = `active-${cat.type}`;
+                            btn.className = `btn-workload w-full text-left px-3 text-[9px] text-[var(--text-dim)] hover:text-[var(--text-main)] truncate border-b border-[var(--border)] hover:bg-[rgba(255,255,255,0.02)] cursor-pointer`;
+                            btn.innerText = name;
+                            
+                            // Color indicator
+                            const dot = document.createElement('span');
+                            let color = "#666";
+                            if(cat.type == 'ai') color = "#a855f7";
+                            if(cat.type == 'crypto') color = "#eab308";
+                            if(cat.type == 'science') color = "#22c55e";
+                            if(cat.type == 'render') color = "#3b82f6";
+                            if(cat.type == 'finance') color = "#f97316";
+                            dot.className = `inline-block w-1.5 h-1.5 rounded-full mr-2`;
+                            dot.style.backgroundColor = color;
+                            btn.prepend(dot);
+
+                            btn.onclick = () => {
+                                this.setWorkload(name, cat.type);
+                                document.querySelectorAll('.btn-workload').forEach(b => {
+                                    b.className = b.className.replace(/active-\w+/, '').trim();
+                                    b.classList.remove('active');
+                                });
+                                btn.classList.add('active', typeClass);
+                            };
+                            list.appendChild(btn);
+                        });
+                    });
+                    this.ui.totalTasks.innerText = `${total} TASKS`;
+                };
+
+                render();
+                document.getElementById('search-input').addEventListener('input', (e) => render(e.target.value));
+                this.setWorkload("System Idle", "system");
+            }
+
+            setWorkload(name, type) {
+                this.currentWorkload = { name, type };
+                this.ui.activeName.innerText = name.toUpperCase();
+                
+                // --- GENERATE INFINITE COLOR PALETTE ---
+                const seed = this.getHash(name);
+                const hue = seed % 360;
+                
+                // Color 1: Base (Darker, Saturated)
+                const [r1, g1, b1] = this.HSLToRGB(hue, 90, 20);
+                // Color 2: Highlight (Lighter, Bright)
+                const [r2, g2, b2] = this.HSLToRGB((hue + 30) % 360, 100, 70);
+                
+                this.palette = { r1, g1, b1, r2, g2, b2 };
+                
+                // Update UI colors dynamically
+                document.documentElement.style.setProperty('--primary', `rgb(${r2}, ${g2}, ${b2})`);
+            }
+
+            initModules() {
+                const list = document.getElementById('module-list');
+                const categories = ['Tensor Core', 'RT Core', 'Unified Memory', 'L2 Cache', 'PCIe Gen6', 'ECC', 'Power Gate', 'Scheduler', 'Security Enclave', 'Display Engine'];
+                for(let i=0; i<120; i++) {
+                    const cat = categories[i % categories.length];
+                    const id = `mod-${i}`;
+                    const row = document.createElement('div');
+                    row.className = "flex justify-between px-3 py-1 border-b border-[var(--border)] hover:bg-[rgba(255,255,255,0.02)] items-center";
+                    row.innerHTML = `
+                        <span class="text-[var(--text-dim)] truncate w-32">${cat} [Block ${i}]</span> 
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[8px] text-[var(--text-dim)] font-mono" id="${id}-txt">OFF</span>
+                            <div class="w-1.5 h-1.5 rounded-full bg-gray-800 transition-colors duration-300" id="${id}-led"></div>
+                        </div>
+                    `;
+                    list.appendChild(row);
+                    this.modules.push({ id, type: i % 3 }); 
+                }
+            }
+
+            cleanCores() {
+                this.clusters.fill(0);
+                this.temps.fill(30);
+                this.currentWorkload = { name: "Cleaning...", type: "system" };
+                this.ui.activeName.innerText = "SYSTEM CLEANING";
+                // Reset visual state
+                setTimeout(() => {
+                    this.setWorkload("System Idle", "system");
+                }, 500);
+            }
+
+            turboMode() {
+                document.getElementById('input-clock').value = 5000;
+                document.getElementById('input-volt').value = 1400;
+                this.clock = 5000;
+                this.voltage = 1400;
+                document.getElementById('val-clock').innerText = "5000 MHz";
+                document.getElementById('val-volt').innerText = "1400 mV";
+                this.ui.activeName.innerText = "TURBO ENGAGED";
+            }
+
+            resize() {
+                const w = this.container.clientWidth;
+                const h = this.container.clientHeight;
+                if (w === 0 || h === 0) return;
+                this.canvas.width = w;
+                this.canvas.height = h;
+                this.cellSize = 2; 
+                this.cols = Math.ceil(Math.sqrt(this.coreCount));
+                this.rows = Math.ceil(this.coreCount / this.cols);
+            }
+
+            centerView() {
+                const gridW = this.cols * this.cellSize;
+                const gridH = this.rows * this.cellSize;
+                this.offsetX = (this.canvas.width - gridW) / 2;
+                this.offsetY = (this.canvas.height - gridH) / 2;
+                this.scale = 1;
+                this.updateZoomDisplay();
+            }
+
+            screenToWorld(sx, sy) {
+                return { x: (sx - this.offsetX) / this.scale, y: (sy - this.offsetY) / this.scale };
+            }
+
+            getHash(str) {
+                let hash = 0;
+                for (let i = 0; i < str.length; i++) {
+                    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+                    hash |= 0;
+                }
+                return Math.abs(hash);
+            }
+
+            update() {
+                this.tick++;
+                // --- PHYSICS ENGINE ---
+                const speedFactor = this.clock / 3200;
+                this.simTime += 0.016 * speedFactor; 
+                const time = this.simTime;
+                
+                let totalUtil = 0;
+                let maxTemp = 0;
+                const type = this.currentWorkload.type;
+                const seed = this.getHash(this.currentWorkload.name);
+                
+                // Infinite Pattern Generation
+                const patternId = seed % 12; // 12 distinct patterns
+                const p1 = ((seed >> 2) % 100) / 100;
+                const p2 = ((seed >> 5) % 100) / 100;
+                const speed = 0.5 + p1;
+
+                const voltageFactor = Math.pow(this.voltage / 1100, 2);
+                const clockFactor = this.clock / 3200;
+                const coolingFactor = 0.02 + (this.fanSpeed / 200) * 0.1;
+
+                for(let i=0; i<this.coreCount; i++) {
+                    const x = i % this.cols;
+                    const y = Math.floor(i / this.cols);
+                    let target = 0;
+
+                    // --- PROCEDURAL PATTERN SWITCH ---
+                    switch(patternId) {
+                        case 0: // WAVES
+                            target = (Math.sin(x*(0.05+p1*0.1) + time*speed) * Math.cos(y*(0.05+p2*0.1) - time*speed)) > 0.2 ? 0.9 : 0.05;
+                            break;
+                        case 1: // RADIAL PULSE
+                            const dx = x - this.cols/2, dy = y - this.rows/2;
+                            const dist = Math.sqrt(dx*dx + dy*dy);
+                            target = Math.sin(dist*(0.05+p1*0.05) - time*speed*5) > 0.5 ? 0.8 : 0.1;
+                            break;
+                        case 2: // MATRIX RAIN
+                            const colSeed = (x * seed) % 1;
+                            const dropY = (time * (10 + p1*20) * (0.5 + colSeed)) % this.rows;
+                            target = (Math.abs(y - dropY) < 3) ? 1.0 : 0.0;
+                            break;
+                        case 3: // CHECKERBOARD
+                            const size = 5 + Math.floor(p1 * 20);
+                            const bx = Math.floor(x/size), by = Math.floor(y/size);
+                            target = ((bx + by + Math.floor(time*speed*2)) % 2 === 0) ? 0.8 : 0.1;
+                            break;
+                        case 4: // NOISE STATIC
+                            target = Math.random() > (0.5 + p1*0.4) ? 0.9 : 0.0;
+                            break;
+                        case 5: // SCANLINES
+                            const scanY = Math.floor((Math.sin(time*speed) + 1) / 2 * this.rows);
+                            target = Math.abs(y - scanY) < (5 + p1*10) ? 1.0 : 0.1;
+                            break;
+                        case 6: // SPIRAL
+                            const dx2 = x - this.cols/2, dy2 = y - this.rows/2;
+                            const dist2 = Math.sqrt(dx2*dx2 + dy2*dy2);
+                            const angle = Math.atan2(dy2, dx2);
+                            target = Math.sin(dist2*0.1 + angle*(2+Math.floor(p1*5)) - time*speed*3) > 0.5 ? 0.85 : 0.05;
+                            break;
+                        case 7: // BLOCKS (Attention)
+                            const bSize = 8 + Math.floor(p2 * 10);
+                            const bX = Math.floor(x/bSize), bY = Math.floor(y/bSize);
+                            target = (bX * bY + Math.floor(time*speed)) % 7 === 0 ? 1.0 : 0.05;
+                            break;
+                        case 8: // INTERFERENCE
+                            const v1 = Math.sin(x*0.1 + time);
+                            const v2 = Math.cos(y*0.1 + time);
+                            const v3 = Math.sin((x+y)*0.05 + time);
+                            target = (v1+v2+v3) > 1.0 ? 0.9 : 0.1;
+                            break;
+                        case 9: // PARTICLES
+                            const pX = (Math.sin(time*speed + p1*10) * this.cols/2) + this.cols/2;
+                            const pY = (Math.cos(time*speed + p2*10) * this.rows/2) + this.rows/2;
+                            const d = Math.sqrt((x-pX)**2 + (y-pY)**2);
+                            target = d < 10 ? 1.0 : 0.0;
+                            break;
+                        default: // RANDOM CLUSTERS
+                             target = (Math.sin(x*0.2) * Math.cos(y*0.2) + Math.sin(time)) > 0 ? 0.7 : 0.1;
+                    }
+
+                    this.clusters[i] += (target - this.clusters[i]) * 0.2 * speedFactor;
+                    
+                    const heatGen = this.clusters[i] * clockFactor * voltageFactor * 1.5;
+                    this.temps[i] += heatGen - (this.temps[i] - 25) * coolingFactor;
+                    if(this.temps[i] < 25) this.temps[i] = 25;
+
+                    totalUtil += this.clusters[i];
+                    if(this.temps[i] > maxTemp) maxTemp = this.temps[i];
+                }
+
+                if (this.tick % 3 === 0) {
+                    const avgUtil = totalUtil / this.coreCount;
+                    this.ui.util.innerText = (avgUtil*100).toFixed(0) + '%';
+                    this.ui.temp.innerText = maxTemp.toFixed(0) + '°C';
+                    
+                    const watts = 45 + (avgUtil * 400 * voltageFactor * clockFactor);
+                    this.ui.watts.innerText = watts.toFixed(0) + 'W';
+                    
+                    this.updateKernelStats(avgUtil);
+                    this.updateTerminal(avgUtil);
+                    this.updateModules(avgUtil);
+                    this.updateTooltip();
+                }
+            }
+
+            updateKernelStats(avgUtil) {
+                const ipc = (this.clock / 3200) * (0.1 + avgUtil * 3.5);
+                this.ui.kIpc.innerText = ipc.toFixed(2);
+                const active = Math.floor(avgUtil * this.coreCount * 32); 
+                this.ui.kThreads.innerText = active.toLocaleString();
+                const branch = 99.9 - (Math.random() * avgUtil * 5);
+                this.ui.kBranch.innerText = branch.toFixed(1) + '%';
+                const cache = 95 + (Math.random() * 4);
+                this.ui.kCache.innerText = cache.toFixed(1) + '%';
+            }
+
+            updateTerminal(util) {
+                if(Math.random() > 0.2) return;
+                const instructions = ISA[this.currentWorkload.type] || ISA['system'];
+                const op = instructions[Math.floor(Math.random() * instructions.length)];
+                
+                const type = this.currentWorkload.type;
+                let colorClass = "text-gray-500";
+                if(type === 'ai') colorClass = "text-purple-400";
+                else if(type === 'crypto') colorClass = "text-yellow-400";
+                else if(type === 'science') colorClass = "text-green-400";
+                else if(type === 'render') colorClass = "text-blue-400";
+                else if(type === 'finance') colorClass = "text-orange-400";
+
+                const div = document.createElement('div');
+                div.className = "code-line flex gap-3";
+                div.innerHTML = `
+                    <span class="text-[var(--text-dim)]">0x${Math.floor(Math.random()*0xFFFF).toString(16).toUpperCase().padStart(4,'0')}</span> 
+                    <span class="${colorClass} font-bold">${op}</span> 
+                    <span class="text-[var(--text-dim)]">R${Math.floor(Math.random()*16)}</span>
+                `;
+                this.ui.terminal.appendChild(div);
+                if(this.ui.terminal.children.length > 10) this.ui.terminal.firstChild.remove();
+            }
+
+            updateModules(util) {
+                // Randomly toggle state of some modules
+                for(let k=0; k<3; k++) {
+                    const m = this.modules[Math.floor(Math.random() * this.modules.length)];
+                    const active = Math.random() < util;
+                    
+                    const txt = document.getElementById(`${m.id}-txt`);
+                    const led = document.getElementById(`${m.id}-led`);
+                    if(!txt || !led) continue;
+
+                    if(active) {
+                        txt.innerText = "ACTV";
+                        txt.style.color = "var(--primary)";
+                        led.style.backgroundColor = "var(--primary)";
+                        led.style.boxShadow = "0 0 5px var(--primary)";
+                    } else {
+                        txt.innerText = "IDLE";
+                        txt.style.color = "var(--text-dim)";
+                        led.style.backgroundColor = "rgba(255,255,255,0.1)";
+                        led.style.boxShadow = "none";
+                    }
+                }
+            }
+
+            updateTooltip() {
+                const idx = this.lockedIdx !== -1 ? this.lockedIdx : -1;
+                if(idx === -1) { this.ui.tooltip.classList.add('hidden'); return; }
+                this.ui.tooltip.classList.remove('hidden');
+                
+                const c = idx % this.cols;
+                const r = Math.floor(idx / this.cols);
+                const sx = (c * this.cellSize * this.scale) + this.offsetX;
+                const sy = (r * this.cellSize * this.scale) + this.offsetY;
+                
+                this.ui.tooltip.style.left = (sx + this.cellSize*this.scale/2) + 'px';
+                this.ui.tooltip.style.top = sy + 'px';
+                this.ui.ttId.innerText = '#' + idx;
+                this.ui.ttLoad.innerText = (this.clusters[idx]*100).toFixed(0) + '%';
+                this.ui.ttTemp.innerText = this.temps[idx].toFixed(0) + 'C';
+                this.ui.ttTask.innerText = this.clusters[idx] > 0.1 ? "BUSY" : "IDLE";
+                this.ui.ttBar.style.width = (this.clusters[idx]*100) + '%';
+            }
+
+            draw() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                this.ctx.save();
+                this.ctx.translate(this.offsetX, this.offsetY);
+                this.ctx.scale(this.scale, this.scale);
+
+                const effectiveSize = this.cellSize * this.scale;
+                const drawGap = effectiveSize > 4 ? (1 / this.scale) : 0;
+
+                for(let i=0; i<this.coreCount; i++) {
+                    const x = (i % this.cols) * this.cellSize;
+                    const y = Math.floor(i / this.cols) * this.cellSize;
+                    
+                    const sx = x * this.scale + this.offsetX;
+                    const sy = y * this.scale + this.offsetY;
+                    if (sx > this.canvas.width || sx + effectiveSize < 0 || sy > this.canvas.height || sy + effectiveSize < 0) continue;
+
+                    let r, g, b;
+                    let val = 0;
+
+                    if (this.viewMode === 'load') val = this.clusters[i];
+                    else if (this.viewMode === 'temp') val = (this.temps[i] - 25) / 80;
+                    else if (this.viewMode === 'power') val = this.clusters[i] * (this.clock/5000);
+
+                    r=10; g=12; b=15;
+
+                    if (val > 0.05) {
+                        if (this.viewMode === 'temp') {
+                            r = val * 255; g = 50; b = (1-val) * 255;
+                        } else {
+                            r = this.palette.r1 * (1-val) + this.palette.r2 * val;
+                            g = this.palette.g1 * (1-val) + this.palette.g2 * val;
+                            b = this.palette.b1 * (1-val) + this.palette.b2 * val;
+                        }
+                        
+                        const brightBoost = (this.voltage / 1100);
+                        r *= brightBoost; g *= brightBoost; b *= brightBoost;
+                        r += val * 40; g += val * 40; b += val * 40;
+                    }
+
+                    this.ctx.fillStyle = `rgb(${r},${g},${b})`;
+                    this.ctx.fillRect(x, y, this.cellSize - drawGap, this.cellSize - drawGap);
+
+                    if(i === this.lockedIdx) {
+                        this.ctx.strokeStyle = '#fff';
+                        this.ctx.lineWidth = 1 / this.scale;
+                        this.ctx.strokeRect(x, y, this.cellSize, this.cellSize);
+                    }
+                }
+                this.ctx.restore();
+            }
+
+            updateZoomDisplay() {
+                this.ui.zoomDisplay.innerText = `x${this.scale.toFixed(1)}`;
+            }
+
+            initEvents() {
+                window.addEventListener('resize', () => { this.resize(); this.centerView(); });
+                
+                this.canvas.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    const delta = -e.deltaY * 0.001;
+                    const newScale = Math.min(Math.max(0.1, this.scale + delta), 50);
+                    
+                    const rect = this.canvas.getBoundingClientRect();
+                    const mouseX = e.clientX - rect.left;
+                    const mouseY = e.clientY - rect.top;
+                    const worldX = (mouseX - this.offsetX) / this.scale;
+                    const worldY = (mouseY - this.offsetY) / this.scale;
+                    
+                    this.offsetX = mouseX - worldX * newScale;
+                    this.offsetY = mouseY - worldY * newScale;
+                    this.scale = newScale;
+                    this.updateZoomDisplay();
+                });
+
+                this.canvas.addEventListener('mousedown', (e) => {
+                    this.isDragging = true;
+                    this.lastX = e.clientX;
+                    this.lastY = e.clientY;
+                    const rect = this.canvas.getBoundingClientRect();
+                    const worldPos = this.screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+                    const c = Math.floor(worldPos.x / this.cellSize);
+                    const r = Math.floor(worldPos.y / this.cellSize);
+                    const idx = r * this.cols + c;
+                    if (c >= 0 && c < this.cols && r >= 0 && r < this.rows && idx < this.coreCount) {
+                        this.lockedIdx = idx;
+                        this.updateTooltip();
+                    } else {
+                        this.lockedIdx = -1;
+                        this.ui.tooltip.classList.add('hidden');
+                    }
+                });
+
+                window.addEventListener('mousemove', (e) => {
+                    if (this.isDragging) {
+                        this.offsetX += e.clientX - this.lastX;
+                        this.offsetY += e.clientY - this.lastY;
+                        this.lastX = e.clientX;
+                        this.lastY = e.clientY;
+                    }
+                });
+
+                window.addEventListener('mouseup', () => { this.isDragging = false; });
+
+                document.getElementById('input-clock').addEventListener('input', (e) => {
+                    this.clock = parseInt(e.target.value);
+                    document.getElementById('val-clock').innerText = this.clock + ' MHz';
+                    document.getElementById('header-clock').innerText = (this.clock/1000).toFixed(2) + ' GHz';
+                });
+                document.getElementById('input-volt').addEventListener('input', (e) => {
+                    this.voltage = parseInt(e.target.value);
+                    document.getElementById('val-volt').innerText = this.voltage + ' mV';
+                });
+                document.getElementById('input-fan').addEventListener('input', (e) => {
+                    this.fanSpeed = parseInt(e.target.value);
+                    document.getElementById('val-fan').innerText = this.fanSpeed + '%';
+                });
+                document.getElementById('theme-select').addEventListener('change', (e) => {
+                    document.documentElement.setAttribute('data-theme', e.target.value);
+                });
+                document.getElementById('view-mode').addEventListener('change', (e) => {
+                    this.viewMode = e.target.value;
+                });
+                document.getElementById('btn-clean').addEventListener('click', () => this.cleanCores());
+                document.getElementById('btn-turbo').addEventListener('click', () => this.turboMode());
+            }
+
+            animate() {
+                this.update();
+                this.draw();
+                requestAnimationFrame(() => this.animate());
+            }
+        }
+
+        let sim;
+        document.getElementById('core-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') bootSystem();
+        });
+    </script>
+</body>
+</html>
